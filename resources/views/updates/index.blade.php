@@ -1,51 +1,51 @@
 <x-aura::layout.app>
     @section('title', __('System Updates'))
 
-    <div class="max-w-4xl mx-auto">
-        {{-- Header --}}
-        <div class="flex justify-between items-center mb-8">
+    {{-- A standard Aura page: breadcrumb, H1, full content width; each update is an .aura-card. --}}
+    <div>
+        <div class="mb-6">
+            <x-aura::breadcrumbs>
+                <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" iconClass="text-gray-500 w-6 h-6 mr-0" />
+                <x-aura::breadcrumbs.li :title="__('System Updates')" />
+            </x-aura::breadcrumbs>
+        </div>
+
+        <div class="flex flex-wrap gap-4 justify-between items-start mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-                    {{ __('System Updates') }}
-                </h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <h1 class="mb-2 text-2xl font-semibold">{{ __('System Updates') }}</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
                     {{ __('Stay up to date with the latest changes and improvements.') }}
                 </p>
             </div>
             @if($unreadCount > 0)
-                <span class="px-3 py-1 text-sm font-medium text-white bg-primary-500 rounded-full">
+                <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full aura-chip-primary">
                     {{ $unreadCount }} {{ __('unread') }}
                 </span>
             @endif
         </div>
 
         {{-- Updates Timeline --}}
-        <div class="space-y-6">
+        <div>
             @forelse($updates as $update)
                 @php
                     $isRead = $update->is_read ?? false;
-                    $categoryColors = [
-                        'release' => 'purple',
-                        'maintenance' => 'yellow',
-                        'announcement' => 'blue',
-                    ];
-                    $color = $categoryColors[$update->category] ?? 'gray';
                 @endphp
 
-                <div class="relative pl-8 pb-6 {{ !$loop->last ? 'border-l-2 border-gray-200 dark:border-gray-700' : '' }}">
+                {{-- The timeline line runs through the layout gap between the cards. --}}
+                <div class="relative pl-8 border-l-2 {{ !$loop->last ? 'border-gray-200 dark:border-gray-700' : 'border-transparent' }}">
                     {{-- Timeline dot --}}
                     <div class="absolute left-0 top-0 w-4 h-4 -translate-x-1/2 rounded-full {{ !$isRead ? 'bg-primary-500' : 'bg-gray-300 dark:bg-gray-600' }}"></div>
 
-                    <div class="bg-white dark:bg-gray-800 rounded-lg border {{ !$isRead ? 'border-primary-200 dark:border-primary-800' : 'border-gray-200 dark:border-gray-700' }} p-6 shadow-sm">
+                    <div class="aura-card {{ !$loop->last ? 'aura-layout-panel' : '' }}">
                         {{-- Header --}}
                         <div class="flex items-start justify-between mb-4">
                             <div class="flex items-center space-x-2">
                                 @if($update->version)
-                                    <span class="px-2 py-1 text-xs font-semibold rounded bg-{{ $color }}-100 dark:bg-{{ $color }}-900 text-{{ $color }}-700 dark:text-{{ $color }}-300">
+                                    <span class="px-2 py-0.5 text-xs font-semibold aura-radius-control aura-chip-primary">
                                         v{{ $update->version }}
                                     </span>
                                 @endif
-                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+                                <span class="px-2 py-0.5 text-xs font-medium rounded-full aura-chip">
                                     {{ ucfirst($update->category) }}
                                 </span>
                                 @if($update->is_pinned)
@@ -54,7 +54,7 @@
                                     </svg>
                                 @endif
                                 @if(!$isRead)
-                                    <span class="px-2 py-0.5 text-xs font-medium text-white bg-primary-500 rounded-full">
+                                    <span class="px-2 py-0.5 text-xs font-medium text-white bg-primary-600 rounded-full">
                                         {{ __('New') }}
                                     </span>
                                 @endif
@@ -73,14 +73,14 @@
 
                         {{-- Preview --}}
                         <p class="text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">
-                            {{ Str::limit(strip_tags($update->body), 250) }}
+                            {{ Str::limit(strip_tags(Str::markdown($update->body)), 250) }}
                         </p>
 
                         {{-- Tags --}}
                         @if(!empty($update->tags) && is_array($update->tags))
                             <div class="flex flex-wrap gap-1 mb-4">
                                 @foreach($update->tags as $tag)
-                                    <span class="px-2 py-0.5 text-xs rounded bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
+                                    <span class="px-2 py-0.5 text-xs aura-radius-control aura-chip">
                                         {{ $tag }}
                                     </span>
                                 @endforeach
@@ -96,12 +96,14 @@
                     </div>
                 </div>
             @empty
-                <div class="text-center py-12">
-                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                    <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">{{ __('No updates yet') }}</h3>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('Check back later for system updates.') }}</p>
+                <div class="aura-card">
+                    <div class="py-8 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">{{ __('No updates yet') }}</h3>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('Check back later for system updates.') }}</p>
+                    </div>
                 </div>
             @endforelse
         </div>

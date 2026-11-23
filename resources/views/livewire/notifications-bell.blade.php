@@ -1,16 +1,19 @@
-<div class="relative" x-data="{ hover: false }">
+{{-- Sits in the sidebar footer: .aura-sidebar-toggle gives the sidebar's icon colours per sidebar type and the control radius. --}}
+<div class="relative" x-data="{
+    toggleNotifications() {
+        window.dispatchEvent(new CustomEvent('toggle-notifications-panel'));
+    }
+}">
     <button
-        wire:click="togglePanel"
-        @click="$dispatch('toggle-notifications-panel')"
-        @mouseenter="hover = true"
-        @mouseleave="hover = false"
-        class="relative p-2 transition-colors rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+        type="button"
+        @click="toggleNotifications()"
+        class="aura-sidebar-toggle aura-control-base aura-control-square relative inline-flex justify-center items-center focus:outline-none focus:ring-2"
         aria-label="{{ __('Notifications') }}"
     >
         {{-- Bell Icon --}}
         <svg
-            class="w-5 h-5 transition-colors"
-            :class="hover ? 'text-gray-600' : 'text-white/90'"
+            class="w-5 h-5"
+            aria-hidden="true"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

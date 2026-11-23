@@ -29,6 +29,13 @@ class SystemUpdate extends Model
         'is_published',
     ];
 
+    /**
+     * A new update is a draft until it is published (matches the column default).
+     */
+    protected $attributes = [
+        'is_published' => false,
+    ];
+
     protected $casts = [
         'tags' => 'array',
         'published_at' => 'datetime',

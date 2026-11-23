@@ -4,6 +4,8 @@ namespace Aura\Notifications\Livewire;
 
 use Aura\Notifications\Services\NotificationService;
 use Aura\Notifications\Services\SystemUpdateService;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,24 +19,28 @@ class NotificationsPanel extends Component
 
     public string $filter = 'unread'; // 'unread', 'read', 'all'
 
-    protected $listeners = [
-        'openSlideOver' => 'handleSlideOver',
-        'notificationReceived' => 'refresh',
-    ];
-
-    public function handleSlideOver($key)
+    #[On('openSlideOver')]
+    public function handleSlideOver($key): void
     {
         if ($key === 'notifications') {
             $this->open = true;
         }
     }
 
-    public function activate($params = [])
+    #[On('toggleSlideOver')]
+    public function handleToggleSlideOver($key): void
+    {
+        if ($key === 'notifications') {
+            $this->open = ! $this->open;
+        }
+    }
+
+    public function activate($params = []): void
     {
         $this->open = true;
     }
 
-    public function close()
+    public function close(): void
     {
         $this->open = false;
     }
@@ -52,7 +58,8 @@ class NotificationsPanel extends Component
         $this->resetPage();
     }
 
-    public function getNotificationsProperty()
+    #[Computed]
+    public function notifications()
     {
         if (! auth()->check()) {
             return collect();
@@ -63,7 +70,8 @@ class NotificationsPanel extends Component
         return $service->getUserNotifications(auth()->user(), $this->filter);
     }
 
-    public function getUnreadCountProperty(): int
+    #[Computed]
+    public function unreadCount(): int
     {
         if (! auth()->check()) {
             return 0;
@@ -72,7 +80,8 @@ class NotificationsPanel extends Component
         return app(NotificationService::class)->getUnreadCount(auth()->user());
     }
 
-    public function getSystemUpdatesProperty()
+    #[Computed]
+    public function systemUpdates()
     {
         if (! auth()->check()) {
             return collect();
@@ -87,7 +96,8 @@ class NotificationsPanel extends Component
         return $service->getAllUpdates(auth()->id());
     }
 
-    public function getUnreadUpdatesCountProperty(): int
+    #[Computed]
+    public function unreadUpdatesCount(): int
     {
         if (! auth()->check()) {
             return 0;
@@ -132,9 +142,10 @@ class NotificationsPanel extends Component
         }
     }
 
+    #[On('notificationReceived')]
     public function refresh(): void
     {
-        // This will trigger a re-render
+        // Triggers re-render
     }
 
     public function render()
