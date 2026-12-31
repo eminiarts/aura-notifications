@@ -4,15 +4,20 @@ namespace Aura\Notifications\Livewire;
 
 use Aura\Notifications\Services\NotificationService;
 use Aura\Notifications\Services\SystemUpdateService;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class NotificationsBell extends Component
 {
-    protected $listeners = [
-        'notificationReceived' => '$refresh',
-    ];
+    #[On('notificationReceived')]
+    public function refresh(): void
+    {
+        // Triggers re-render
+    }
 
-    public function getUnreadCountProperty(): int
+    #[Computed]
+    public function unreadCount(): int
     {
         if (! auth()->check()) {
             return 0;
@@ -24,12 +29,14 @@ class NotificationsBell extends Component
         return $notificationCount + $updateCount;
     }
 
-    public function getMaxBadgeProperty(): int
+    #[Computed]
+    public function maxBadge(): int
     {
         return config('aura-notifications.display.max_unread_badge', 99);
     }
 
-    public function getBadgeTextProperty(): string
+    #[Computed]
+    public function badgeText(): string
     {
         $count = $this->unreadCount;
         $max = $this->maxBadge;

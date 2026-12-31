@@ -16,7 +16,7 @@ class SystemUpdate extends Resource
 
     public static ?int $sort = 100;
 
-    public static bool $globalSearch = true;
+    public static $globalSearch = true;
 
     protected $table = 'aura_system_updates';
 
@@ -39,7 +39,7 @@ class SystemUpdate extends Resource
         return $this->title ?? 'Untitled Update';
     }
 
-    public static function getFields()
+    public static function getFields(): array
     {
         return [
             [

@@ -2,6 +2,8 @@
 
 namespace Aura\Notifications;
 
+use Aura\Base\Aura;
+use Aura\Base\Livewire\Notifications;
 use Aura\Notifications\Livewire\NotificationsBell;
 use Aura\Notifications\Livewire\NotificationsPanel;
 use Aura\Notifications\Resources\SystemUpdate as SystemUpdateResource;
@@ -45,11 +47,21 @@ class NotificationsServiceProvider extends PackageServiceProvider
         // Register Livewire components
         $this->registerLivewireComponents();
 
+        // Aura's layout renders <livewire:aura::notifications/> and, in aura-cms with
+        // aura.components.notifications, reads which component that is when it renders.
+        // Point it at this plugin's panel so the bell opens it, unless the host app chose
+        // its own replacement. Set at boot: Aura's config is merged by then.
+        $current = config('aura.components.notifications');
+
+        if ($current === null || $current === Notifications::class) {
+            config(['aura.components.notifications' => NotificationsPanel::class]);
+        }
+
         // Register Aura Resource after Aura boots
         $this->app->booted(function () {
             if (class_exists('\Aura\Base\Aura') && app()->bound('aura')) {
                 try {
-                    $aura = app(\Aura\Base\Aura::class);
+                    $aura = app(Aura::class);
                     $aura->registerResources([
                         SystemUpdateResource::class,
                     ]);
@@ -81,10 +93,15 @@ class NotificationsServiceProvider extends PackageServiceProvider
      */
     protected function registerLivewireComponents(): void
     {
-        // Register our enhanced notifications panel, overriding Aura's default
-        Livewire::component('aura::notifications', NotificationsPanel::class);
-        Livewire::component('aura-notifications::bell', NotificationsBell::class);
-        Livewire::component('aura-notifications::panel', NotificationsPanel::class);
+        $componentMap = [
+            'aura-notifications::bell' => NotificationsBell::class,
+            'aura-notifications::panel' => NotificationsPanel::class,
+        ];
+
+        // Register component resolver for Livewire 4.x compatibility
+        Livewire::resolveMissingComponent(function ($name) use ($componentMap) {
+            return $componentMap[$name] ?? null;
+        });
     }
 
     /**

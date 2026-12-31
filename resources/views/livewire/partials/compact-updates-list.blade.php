@@ -39,7 +39,7 @@
                     <div class="flex items-start justify-between">
                         <div class="flex items-center space-x-2">
                             @if($update->version)
-                                <span class="px-1.5 py-0.5 text-xs font-semibold rounded {{ $colors['badge'] }}">
+                                <span class="px-1.5 py-0.5 text-xs font-semibold aura-radius-control {{ $colors['badge'] }}">
                                     v{{ $update->version }}
                                 </span>
                             @endif

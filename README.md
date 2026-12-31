@@ -16,10 +16,10 @@ A comprehensive notification system for Aura CMS that provides user notification
 
 ## Requirements
 
-- PHP 8.1+
-- Laravel 10+
-- Aura CMS
-- Livewire 3.x
+- PHP 8.2+
+- Laravel 11+ (tested on 13)
+- Aura CMS with `aura.components.notifications` (for the bell to open this panel)
+- Livewire 3.6+ or 4
 
 ## Installation
 
@@ -379,7 +379,7 @@ Displays the notification bell icon with unread count badge. Clicking toggles th
 <livewire:aura::notifications />
 ```
 
-The slide-over panel component. This is automatically included by Aura CMS when `config('aura.features.notifications')` is enabled.
+The slide-over panel component. Aura CMS renders `<livewire:aura::notifications />` in its layout when `config('aura.features.notifications')` is enabled. At boot the plugin sets `aura.components.notifications` to this panel, so Aura renders it instead of its own slide-over (unless your app already set that key to another component). Aura versions without that key keep their own slide-over, and the bell then opens nothing.
 
 **Features:**
 - Slides in from the right side

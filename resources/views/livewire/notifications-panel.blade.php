@@ -54,8 +54,10 @@
                         </div>
                     </div>
                     <button
+                        type="button"
                         @click="open = false"
-                        class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                        class="flex justify-center items-center w-8 h-8 text-gray-400 aura-radius-control transition duration-150 ease-out hover:bg-gray-950/5 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-gray-300"
+                        aria-label="{{ __('Close') }}"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -63,11 +65,17 @@
                     </button>
                 </div>
 
-                {{-- Tabs --}}
-                <div class="flex mt-4 space-x-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+                {{-- Tabs: Aura's segmented control (track: control radius, items 2px smaller). --}}
+                @php
+                    $tabBase = 'aura-segmented-item flex-1 px-3 py-1.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
+                    $tabActive = 'bg-white text-gray-900 font-medium shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-white/10';
+                    $tabIdle = 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200';
+                @endphp
+                <div class="aura-segmented flex gap-1 p-1 mt-4 bg-gray-950/[0.04] dark:bg-white/5">
                     <button
                         wire:click="switchTab('notifications')"
-                        class="flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-colors {{ $activeTab === 'notifications' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300' }}"
+                        type="button"
+                        class="{{ $tabBase }} {{ $activeTab === 'notifications' ? $tabActive : $tabIdle }}"
                     >
                         {{ __('All') }}
                         @if($this->unreadCount > 0)
@@ -78,7 +86,8 @@
                     </button>
                     <button
                         wire:click="switchTab('updates')"
-                        class="flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-colors {{ $activeTab === 'updates' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300' }}"
+                        type="button"
+                        class="{{ $tabBase }} {{ $activeTab === 'updates' ? $tabActive : $tabIdle }}"
                     >
                         {{ __('Updates') }}
                         @if($this->unreadUpdatesCount > 0)
